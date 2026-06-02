@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>卡路里魔盒 · 热量计算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #FFF4E6 0%, #FFE0B5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            padding: 20px;
+        }
+
+        /* 主容器 像个小画册 */
+        .cute-card {
+            max-width: 520px;
+            width: 100%;
+            background: #FFFFFFF0;
+            backdrop-filter: blur(2px);
+            border-radius: 72px;
+            box-shadow: 0 25px 45px rgba(255, 140, 60, 0.25), 0 8px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border: 2px solid #FFD8A9;
+        }
+
+        /* 头顶云朵小怪兽区域 */
+        .header-zone {
+            background: linear-gradient(125deg, #FFB46E 0%, #FF8A4F 100%);
+            padding: 28px 28px 32px 28px;
+            border-bottom-left-radius: 48px;
+            border-bottom-right-radius: 48px;
+            position: relative;
+        }
+
+        .header-zone::before {
+            content: "🐻‍❄️";
+            position: absolute;
+            font-size: 70px;
+            bottom: -28px;
+            right: 20px;
+            transform: rotate(8deg);
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.1));
+        }
+
+        .cute-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,240,0.3);
+            backdrop-filter: blur(4px);
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFFAF0;
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            font-size: 34px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -0.5px;
+            margin: 8px 0 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 span {
+            background: #FFE1A0;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 20px;
+            color: #C25D00;
+        }
+
+        .sub {
+            color: #FFF1DF;
+            font-weight: 500;
+            font-size: 15px;
+            margin-top: 8px;
+        }
+
+        /* 主内容区 */
+        .form-panel {
+            padding: 32px 28px 20px 28px;
+        }
+
+        /* 输入组 圆滚滚 */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #7A4316;
+            margin-bottom: 8px;
+            background: #FFF3E6;
+            width: fit-content;
+            padding: 6px 18px 6px 14px;
+            border-radius: 40px;
+        }
+
+        .label i, .label .emoji {
+            font-size: 20px;
+        }
+
+        /* 性别双按钮 卡通切换 */
+        .gender-switch {
+            display: flex;
+            gap: 15px;
+            background: #FDEEDB;
+            padding: 5px;
+            border-radius: 60px;
+        }
+
+        .gender-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px 0;
+            border-radius: 48px;
+            font-weight: 700;
+            font-size: 18px;
+            background: transparent;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .gender-option.active {
+            background: #FFA157;
+            color: white;
+            box-shadow: 0 6px 12px #FFA15760;
+        }
+
+        .gender-option:active {
+            transform: scale(0.96);
+        }
+
+        /* 输入框 可爱圆角 */
+        input, select {
+            width: 100%;
+            background: white;
+            border: 2px solid #FFD8B5;
+            padding: 14px 18px;
+            border-radius: 44px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #4F2E12;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            border-color: #FF8A4F;
+            box-shadow: 0 0 0 3px #FFD6B3;
+        }
+
+        .dual-row {
+            display: flex;
+            gap: 18px;
+        }
+
+        .dual-row .input-group {
+            flex: 1;
+        }
+
+        /* 按钮 soft 奶油 */
+        .magic-btn {
+            background: linear-gradient(95deg, #FCAF6D 0%, #FF8A4C 100%);
+            border: none;
+            width: 100%;
+            padding: 18px 12px;
+            border-radius: 66px;
+            color: white;
+            font-weight: 800;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 24px 0 18px;
+            cursor: pointer;
+            box-shadow: 0 12px 20px #FFB77C80;
+            transition: all 0.15s;
+        }
+
+        .magic-btn:active {
+            transform: scale(0.97);
+            box-shadow: 0 5px 12px #Ff8F4F;
+        }
+
+        /* 结果区域 软萌卡片 */
+        .result-area {
+            background: #FFFCF5;
+            border-radius: 48px;
+            padding: 8px 6px 16px 6px;
+            margin-top: 20px;
+            border: 2px solid #FFE2C1;
+            transition: 0.2s;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px 0 20px;
+            font-weight: 800;
+            font-size: 20px;
+            color: #E2731E;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 16px 20px;
+            border-bottom: 2px dashed #FFE3CC;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #A56432;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-number {
+            font-weight: 800;
+            font-size: 28px;
+            color: #E76F1C;
+            letter-spacing: -0.5px;
+        }
+
+        .result-number small {
+            font-size: 14px;
+            font-weight: 500;
+            color: #B07845;
+        }
+
+        .tip-bubble {
+            background: #FFF1E1;
+            margin: 16px 20px 20px 20px;
+            padding: 14px 18px;
+            border-radius: 38px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: #C25A09;
+            border: 1px solid #FFD7AF;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: #E6AF7A;
+            padding: 20px 0 24px;
+            background: white;
+            border-top: 2px solid #FFEFE0;
+            margin-top: 10px;
+        }
+
+        .emoji-big {
+            font-size: 28px;
+        }
+    </style>
+</head>
+<body>
+<div class="cute-card">
+    <div class="header-zone">
+        <div class="cute-badge">
+            <span>🍎</span> 精准营养 · 快乐减脂
+        </div>
+        <h1>
+            卡路里魔盒
+            <span>✨ 小圆日记</span>
+        </h1>
+        <div class="sub">🐣 算一算你今天需要多少能量 ~ 健健康康不焦虑</div>
+    </div>
+
+    <div class="form-panel">
+        <!-- 性别 萌版切换 -->
+        <div class="input-group">
+            <div class="label">
+                <span class="emoji">🐣</span> 我是可爱
+            </div>
+            <div class="gender-switch" id="genderSwitch">
+                <div class="gender-option" data-gender="female">
+                    <span>🌸</span> 女孩
+                </div>
+                <div class="gender-option" data-gender="male">
+                    <span>⚡</span> 男孩
+                </div>
+            </div>
+            <input type="hidden" id="genderVal" value="female">
+        </div>
+
+        <!-- 双列 -->
+        <div class="dual-row">
+            <div class="input-group">
+                <div class="label"><span class="emoji">🎂</span> 年龄 (岁)</div>
+                <input type="number" id="age" placeholder="例如 25" value="26">
+            </div>
+            <div class="input-group">
+                <div class="label"><span class="emoji">📏</span> 身高 (cm)</div>
+                <input type="number" id="height" placeholder="cm" value="163">
+            </div>
+        </div>
+
+        <div class="dual-row">
+            <div class="input-group">
+                <div class="label"><span class="emoji">⚖️</span> 体重 (kg)</div>
+                <input type="number" id="weight" placeholder="kg" value="55">
+            </div>
+            <div class="input-group">
+                <div class="label"><span class="emoji">🏄‍♀️</span> 活动量</div>
+                <select id="activity">
+                    <option value="1.2">🛋️ 沙发土豆 / 很少动</option>
+                    <option value="1.375" selected>🚶 日常溜达 / 每周1-3次运动</option>
+                    <option value="1.55">🏃‍♀️ 活力派 / 每周3-5次运动</option>
+                    <option value="1.725">🔥 运动狂热 / 几乎每天高强度</option>
+                    <option value="1.9">💪 职业选手 / 体力王者</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="magic-btn" id="calcBtn">
+            🧮 魔法计算 · 消耗缺口 🧁
+        </button>
+
+        <!-- 动态可爱结果区 -->
+        <div id="resultDynamic">
+            <div class="result-area" style="opacity: 0.9;">
+                <div class="result-header">
+                    <span>🐻‍❄️</span> 你的代谢小档案 <span>🍬</span>
+                </div>
+                <div class="result-item">
+                    <div class="result-label"><span>🌙</span> 基础代谢 (BMR)</div>
+                    <div class="result-number">---- <small>kcal/日</small></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label"><span>☀️</span> 每日总消耗 (TDEE)</div>
+                    <div class="result-number">---- <small>kcal/日</small></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label"><span>🍽️</span> 推荐摄入热量</div>
+                    <div class="result-number">---- <small>kcal/日</small></div>
+                </div>
+                <div class="tip-bubble">
+                    <span>💖</span> 填好信息点一下✨，帮你算出健康热量缺口~
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-note">
+        🌟 每天300-500大卡缺口，每周安全减0.5~1kg 🌟<br>
+        🍭 不节食 不焦虑 可爱生活
+    </div>
+</div>
+
+<script>
+    // ----- 性别切换 可爱逻辑 -----
+    const genderOptions = document.querySelectorAll('.gender-option');
+    const genderInput = document.getElementById('genderVal');
+    
+    function setActiveGender(gender) {
+        genderOptions.forEach(opt => {
+            const g = opt.getAttribute('data-gender');
+            if (g === gender) {
+                opt.classList.add('active');
+            } else {
+                opt.classList.remove('active');
+            }
+        });
+        genderInput.value = gender;
+    }
+    
+    genderOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            const gender = opt.getAttribute('data-gender');
+            setActiveGender(gender);
+        });
+    });
+    
+    // 初始化默认女生高亮
+    setActiveGender('female');
+    
+    // 获取dom
+    const ageInput = document.getElementById('age');
+    const heightInput = document.getElementById('height');
+    const weightInput = document.getElementById('weight');
+    const activitySelect = document.getElementById('activity');
+    const calcBtn = document.getElementById('calcBtn');
+    const resultContainer = document.getElementById('resultDynamic');
+    
+    // Mifflin-St Jeor + 安全缺口计算 + 可爱更新UI
+    function calculateTDEE() {
+        // 取值
+        let gender = genderInput.value;
+        let age = parseFloat(ageInput.value);
+        let height = parseFloat(heightInput.value);
+        let weight = parseFloat(weightInput.value);
+        let activity = parseFloat(activitySelect.value);
+        
+        // 校验
+        if (isNaN(age) || isNaN(height) || isNaN(weight) || age <= 0 || height <= 0 || weight <= 0) {
+            // 显示温馨提示toast风格 但不使用alert破坏可爱感
+            const errorDiv = document.createElement('div');
+            errorDiv.innerText = '🍬 年龄/身高/体重要填对呀，不能为0或负数 🧸';
+            errorDiv.style.position = 'fixed';
+            errorDiv.style.bottom = '20px';
+            errorDiv.style.left = '50%';
+            errorDiv.style.transform = 'translateX(-50%)';
+            errorDiv.style.backgroundColor = '#FFAC6F';
+            errorDiv.style.color = 'white';
+            errorDiv.style.padding = '12px 20px';
+            errorDiv.style.borderRadius = '60px';
+            errorDiv.style.fontWeight = 'bold';
+            errorDiv.style.zIndex = '999';
+            errorDiv.style.fontSize = '14px';
+            errorDiv.style.boxShadow = '0 4px 12px #ff9f5f';
+            document.body.appendChild(errorDiv);
+            setTimeout(() => errorDiv.remove(), 2000);
+            return null;
+        }
+        
+        let bmr = 0;
+        if (gender === 'female') {
+            bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+        } else {
+            bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+        }
+        
+        let tdee = bmr * activity;
+        // 制造健康缺口 300~500，取科学中间值 450？我们这里根据用户的日常，推荐摄入 = tdee - 450 确保温和但有成效
+        // 但为了符合“热量缺口”主流说法，展示缺口值自适应，但最终范围安全线。
+        let deficit = 450;      // 可爱且有效缺口
+        let suggested = tdee - deficit;
+        
+        // 安全底线 —— 女孩最低1200，男孩最低1500
+        if (gender === 'female' && suggested < 1200) suggested = 1200;
+        if (gender === 'male' && suggested < 1500) suggested = 1500;
+        
+        // 如果tdee很小导致缺口不成立，重新调整缺口避免太极端（极低代谢情况）
+        if (suggested >= tdee) {
+            suggested = tdee - 250;
+            if (gender === 'female' && suggested < 1200) suggested = 1200;
+            if (gender === 'male' && suggested < 1500) suggested = 1500;
+        }
+        
+        const finalDeficit = tdee - suggested;
+        const weeklyLoss = (finalDeficit * 7 / 7700).toFixed(1);
+        
+        return {
+            bmr: Math.round(bmr),
+            tdee: Math.round(tdee),
+            suggested: Math.round(suggested),
+            deficit: Math.round(finalDeficit),
+            weeklyLoss: weeklyLoss
+        };
+    }
+    
+    // 渲染可爱结果卡片 (覆盖之前的区域)
+    function renderResult() {
+        const data = calculateTDEE();
+        if (!data) return;
+        
+        const { bmr, tdee, suggested, deficit, weeklyLoss } = data;
+        
+        // 动态生成活泼内容
+        const cutePhrases = {
+            low: '🍃 慢慢来，健康最重要～',
+            medium: '🍰 保持这个节奏，快乐掉秤！',
+            high: '⚡ 活力满满，别忘了好好吃饭~'
+        };
+        let phrase = cutePhrases.medium;
+        if (deficit < 350) phrase = cutePhrases.low;
+        if (deficit > 550) phrase = cutePhrases.high;
+        
+        // 加点随机小动物表情
+        const animalEmoji = ['🐱', '🐶', '🐼', '🐨', '🦊', '🐰'][Math.floor(Math.random() * 6)];
+        
+        const resultHtml = `
+            <div class="result-area" style="animation: fadePop 0.3s ease;">
+                <div class="result-header">
+                    <span>${animalEmoji}</span> 你的代谢小档案 <span>🍬</span>
+                </div>
+                <div class="result-item">
+                    <div class="result-label"><span>🌙</span> 基础代谢 (BMR)</div>
+                    <div class="result-number">${bmr} <small>kcal/日</small></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label"><span>☀️</span> 每日总消耗 (TDEE)</div>
+                    <div class="result-number">${tdee} <small>kcal/日</small></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label"><span>🍽️</span> 推荐摄入热量</div>
+                    <div class="result-number">${suggested} <small>kcal/日</small></div>
+                </div>
+                <div class="tip-bubble">
+                    <span>✨ 热量缺口 ✨</span> 每日约 ${deficit} 大卡 &nbsp;|&nbsp; 每周约减 ${weeklyLoss} kg 脂肪
+                    <br><span style="font-size:12px;">${phrase}</span>
+                </div>
+                <div style="padding: 0 20px 20px 20px; font-size:13px; color:#C16829; display:flex; gap:12px; align-items:center;">
+                    <span>🥗</span> 按推荐摄入吃，无痛养成习惯~
+                </div>
+            </div>
+        `;
+        
+        resultContainer.innerHTML = resultHtml;
+        
+        // 添加一个小小动画style
+        const styleSheet = document.createElement("style");
+        styleSheet.textContent = `
+            @keyframes fadePop {
+                0% { opacity: 0; transform: translateY(8px); }
+                100% { opacity: 1; transform: translateY(0px); }
+            }
+            .result-area {
+                animation: fadePop 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    }
+    
+    // 页面加载自动渲染一次(默认参数)
+    window.addEventListener('DOMContentLoaded', () => {
+        renderResult();
+    });
+    
+    // 按钮事件
+    calcBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        renderResult();
+        // 小震动感 (轻反馈)
+        calcBtn.style.transform = 'scale(0.98)';
+        setTimeout(() => { calcBtn.style.transform = ''; }, 120);
+    });
+    
+    // 实时监听输入框，输入完即时更新? (可选 为了更灵动, 但为了体验，也支持change)
+    const inputs = [ageInput, heightInput, weightInput, activitySelect];
+    inputs.forEach(inp => {
+        inp.addEventListener('change', () => {
+            renderResult();
+        });
+        inp.addEventListener('input', () => {
+            // 避免频繁更新造成卡顿，但是轻度更新ok
+            if (inp === activitySelect) return;
+            renderResult();
+        });
+    });
+    // 性别改变也重新计算
+    const observer = new MutationObserver(() => {
+        renderResult();
+    });
+    observer.observe(genderInput, { attributes: true, attributeFilter: ['value'] });
+    
+    // 加上手动性别点击时的重绘
+    genderOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            setTimeout(() => renderResult(), 20);
+        });
+    });
+    
+    // 增加可爱placeholder滚动提醒（兼容数值异常处理）
+    function validatePositive() {
+        if (ageInput.value <= 0) ageInput.value = '';
+        if (heightInput.value <= 0) heightInput.value = '';
+        if (weightInput.value <= 0) weightInput.value = '';
+    }
+    ageInput.addEventListener('blur', validatePositive);
+    heightInput.addEventListener('blur', validatePositive);
+    weightInput.addEventListener('blur', validatePositive);
+</script>
+</body>
+</html>
